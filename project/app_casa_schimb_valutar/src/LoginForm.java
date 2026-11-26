@@ -7,15 +7,16 @@ import java.sql.SQLException;
 
 public class LoginForm extends JFrame
 {
-    private JTextField txtNume;
-    private JPasswordField txtCnp;
+    private JTextField txtEmail;
+    private JTextField txtUsername;
+    private JPasswordField txtParola;
     private JButton btnIntra;
 
     public LoginForm()
     {
         //Configurare fereastra;
         setTitle("Casa de Schimb Valutar - Autentificare");
-        setSize(420,260);
+        setSize(420,300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -36,22 +37,30 @@ public class LoginForm extends JFrame
         gbc.gridwidth=1;
         gbc.gridy=1;
         gbc.gridx=0;
-        mainPanel.add(new JLabel("Nume Angajat:"),gbc);
+        mainPanel.add(new JLabel("Email:"),gbc);
 
-        txtNume=new JTextField(15);
+        txtEmail=new JTextField(15);
         gbc.gridx=1;
-        mainPanel.add(txtNume,gbc);
+        mainPanel.add(txtEmail,gbc);
 
         gbc.gridy=2;
         gbc.gridx=0;
-        mainPanel.add(new JLabel("CNP (Parola):"),gbc);
+        mainPanel.add(new JLabel("Username:"),gbc);
 
-        txtCnp=new JPasswordField(15);
+        txtUsername=new JTextField(15);
         gbc.gridx=1;
-        mainPanel.add(txtCnp,gbc);
+        mainPanel.add(txtUsername,gbc);
+
+        gbc.gridy=3;
+        gbc.gridx=0;
+        mainPanel.add(new JLabel("Parola:"),gbc);
+
+        txtParola=new JPasswordField(15);
+        gbc.gridx=1;
+        mainPanel.add(txtParola,gbc);
 
         btnIntra=new JButton("Autentificare");
-        gbc.gridy=3;
+        gbc.gridy=4;
         gbc.gridx=0;
         gbc.gridwidth=2;
         mainPanel.add(btnIntra,gbc);
@@ -62,50 +71,92 @@ public class LoginForm extends JFrame
         setVisible(true);
     }
 
-    private void autentifica(){
-        String nume=txtNume.getText().trim();
-        String cnp=new String(txtCnp.getPassword()).trim();
+    private void autentifica()
+    {
+        String email=txtEmail.getText().trim();
+        String username=txtUsername.getText().trim();
+        String parola=new String(txtParola.getPassword()).trim();
 
-        if(nume.isEmpty()||cnp.isEmpty())
+        if(email.isEmpty()||username.isEmpty()||parola.isEmpty())
         {
-            JOptionPane.showMessageDialog(this,"Completeaza Numele si CNP-ul!","Atentie",JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,"Completeaza Email-ul, Username-ul si Parola!","Atentie",JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        String sql="SELECT Id_Angajat,Nume,Prenume,Functie,Id_Ghiseu FROM ANGAJAT WHERE Nume=? AND CNP_Angajat=?";
+        String sql="SELECT u.Id_Utilizator,u.Parola_Hash,u.Salt,u.Este_Activ,"+
+                "a.Id_Angajat,a.Nume,a.Prenume,a.Id_Ghiseu,r.Denumire_Rol "+
+                "FROM UTILIZATOR u "+
+                "JOIN ANGAJAT a ON u.Id_Angajat=a.Id_Angajat "+
+                "JOIN ROL r ON u.Id_Rol=r.Id_Rol "+
+                "WHERE u.Email=? AND u.Username=?";
+
         try(Connection conn=DatabaseConnection.getConnection();
-            PreparedStatement ps=conn.prepareStatement(sql)) {
-            ps.setString(1,nume);
-            ps.setString(2,cnp);
+            PreparedStatement ps=conn.prepareStatement(sql))
+        {
+            ps.setString(1,email);
+            ps.setString(2,username);
 
             try(ResultSet rs=ps.executeQuery())
             {
                 if(rs.next())
                 {
-                    int idAngajat=rs.getInt("Id_Angajat");
-                    String numeComplet=rs.getString("Nume")+" "+rs.getString("Prenume");
-                    String functie=rs.getString("Functie");
-                    int idGhiseu=rs.getInt("Id_Ghiseu");
+                    int esteActiv=rs.getInt("Este_Activ");
+                    String salt=rs.getString("Salt");
+                    String parolaHash=rs.getString("Parola_Hash");
 
-                    if("Casier".equalsIgnoreCase(functie))
+                    if(esteActiv!=1)
                     {
-                        new CasierForm(idAngajat,numeComplet,idGhiseu);
-                        dispose();
+                        JOptionPane.showMessageDialog(this,"Acest cont este dezactivat!","Cont inactiv",JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+
+                    if(PasswordUtils.verifyPassword(parola,salt,parolaHash))
+                    {
+                        int idUtilizator=rs.getInt("Id_Utilizator");
+                        int idAngajat=rs.getInt("Id_Angajat");
+                        String numeComplet=rs.getString("Nume")+" "+rs.getString("Prenume");
+                        String rol=rs.getString("Denumire_Rol");
+                        int idGhiseu=rs.getInt("Id_Ghiseu");
+
+                        actualizeazaUltimaAutentificare(conn,idUtilizator);
+
+                        if("Casier".equalsIgnoreCase(rol))
+                        {
+                            new CasierForm(idAngajat,numeComplet,idGhiseu);
+                            dispose();
+                        }
+                        else
+                        {
+                            JOptionPane.showMessageDialog(this,"Autentificat ca "+rol+". Panoul Manager urmeaza sa fie adaugat!");
+                        }
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog(this,"Autentificat ca "+functie+". Panoul Manager urmeaza sa fie adaugat!");
+                        JOptionPane.showMessageDialog(this,"Email, Username sau Parola incorecta!","Eroare autentificare",JOptionPane.ERROR_MESSAGE);
                     }
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog(this,"Nume sau CNP incorect!","Eroare autentificare",JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(this,"Email, Username sau Parola incorecta!","Eroare autentificare",JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
         catch(SQLException ex)
         {
             JOptionPane.showMessageDialog(this,"Eroare baza de date: "+ex.getMessage(),"Eroare SQL",JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void actualizeazaUltimaAutentificare(Connection conn,int idUtilizator)
+    {
+        String sqlUpdate="UPDATE UTILIZATOR SET Ultima_Autentificare=datetime('now','localtime') WHERE Id_Utilizator=?";
+        try(PreparedStatement psUpdate=conn.prepareStatement(sqlUpdate))
+        {
+            psUpdate.setInt(1,idUtilizator);
+            psUpdate.executeUpdate();
+        }
+        catch(SQLException ignored)
+        {
         }
     }
 
