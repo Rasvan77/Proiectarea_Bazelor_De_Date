@@ -120,15 +120,16 @@ public class LoginForm extends JFrame
 
                         actualizeazaUltimaAutentificare(conn,idUtilizator);
 
-                        if("Casier".equalsIgnoreCase(rol))
-                        {
-                            new CasierForm(idAngajat,numeComplet,idGhiseu);
-                            dispose();
-                        }
-                        else
-                        {
-                            JOptionPane.showMessageDialog(this,"Autentificat ca "+rol+". Panoul Manager urmeaza sa fie adaugat!");
-                        }
+                            if("Casier".equalsIgnoreCase(rol))
+                            {
+                                new CasierForm(idAngajat,numeComplet,idGhiseu);
+                                dispose();
+                            }
+                            else
+                            {
+                                new ManagerForm(idAngajat,numeComplet);
+                                dispose();
+                            }
                     }
                     else
                     {
