@@ -562,8 +562,8 @@ public class AngajatiManagerPanel extends JPanel
             conn.setAutoCommit(false);
             try
             {
-                String sqlAngajat="INSERT INTO ANGAJAT(Nume,Prenume,CNP_Angajat,Functie,Data_Angajarii,Id_Ghiseu) "+
-                        "VALUES(?,?,?,?,date('now','localtime'),?)";
+                String sqlAngajat = "INSERT INTO ANGAJAT(Nume, Prenume, CNP_Angajat, Functie, Data_Angajarii, Id_Ghiseu) " +
+                        "VALUES(?, ?, ?, ?, CURDATE(), ?)";
                 int idAngajatNou;
                 try(PreparedStatement ps=conn.prepareStatement(sqlAngajat,Statement.RETURN_GENERATED_KEYS))
                 {
@@ -607,8 +607,8 @@ public class AngajatiManagerPanel extends JPanel
                 String salt=PasswordUtils.generateSalt();
                 String parolaHash=PasswordUtils.hashPassword(parola,salt);
 
-                String sqlUser="INSERT INTO UTILIZATOR(Id_Utilizator,Username,Email,Parola_Hash,Salt,Data_Creare,Este_Activ,Id_Angajat,Id_Rol) "+
-                        "VALUES(?,?,?,?,?,datetime('now','localtime'),1,?,?)";
+                String sqlUser = "INSERT INTO UTILIZATOR(Id_Utilizator, Username, Email, Parola_Hash, Salt, Data_Creare, Este_Activ, Id_Angajat, Id_Rol) " +
+                        "VALUES(?, ?, ?, ?, ?, NOW(), 1, ?, ?)";
                 try(PreparedStatement psUser=conn.prepareStatement(sqlUser))
                 {
                     psUser.setInt(1,nextIdUtilizator);
@@ -905,13 +905,13 @@ public class AngajatiManagerPanel extends JPanel
     private void incarcaGhisee()
     {
         modelGhisee.setRowCount(0);
-        String sql="SELECT g.Id_Ghiseu,s.Nume_Sucursala,s.Oras,g.Numar_Ghiseu,g.Stare_Ghiseu,"+
-                "COALESCE(GROUP_CONCAT(a.Nume||' '||a.Prenume,', '),'Fara angajat') AS Angajati "+
-                "FROM GHISEU g "+
-                "JOIN SUCURSALA s ON g.Id_Sucursala=s.Id_Sucursala "+
-                "LEFT JOIN ANGAJAT a ON a.Id_Ghiseu=g.Id_Ghiseu "+
-                "GROUP BY g.Id_Ghiseu,s.Nume_Sucursala,s.Oras,g.Numar_Ghiseu,g.Stare_Ghiseu "+
-                "ORDER BY s.Nume_Sucursala,g.Numar_Ghiseu";
+        String sql = "SELECT g.Id_Ghiseu, s.Nume_Sucursala, s.Oras, g.Numar_Ghiseu, g.Stare_Ghiseu, " +
+                "COALESCE(GROUP_CONCAT(CONCAT(a.Nume, ' ', a.Prenume) SEPARATOR ', '), 'Fara angajat') AS Angajati " +
+                "FROM GHISEU g " +
+                "JOIN SUCURSALA s ON g.Id_Sucursala=s.Id_Sucursala " +
+                "LEFT JOIN ANGAJAT a ON a.Id_Ghiseu=g.Id_Ghiseu " +
+                "GROUP BY g.Id_Ghiseu, s.Nume_Sucursala, s.Oras, g.Numar_Ghiseu, g.Stare_Ghiseu " +
+                "ORDER BY s.Nume_Sucursala, g.Numar_Ghiseu";
 
         try(Connection conn=DatabaseConnection.getConnection();
             PreparedStatement ps=conn.prepareStatement(sql);

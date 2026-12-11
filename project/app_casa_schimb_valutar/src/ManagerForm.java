@@ -10,6 +10,7 @@ public class ManagerForm extends JFrame
     private SeifTransferManagerPanel seifTransferPanel;
     private CursuriManagerPanel cursuriPanel;
     private AngajatiManagerPanel angajatiPanel;
+    private RapoarteTranzactiiManagerPanel rapoartePanel;
 
     public ManagerForm(int idAngajat,String numeComplet)
     {
@@ -63,7 +64,8 @@ public class ManagerForm extends JFrame
         paginiPanel.add(seifTransferPanel,"TRANSFERURI");
         angajatiPanel=new AngajatiManagerPanel(idAngajat);
         paginiPanel.add(angajatiPanel,"ANGAJATI");
-        paginiPanel.add(creeazaPaginaTest("Pagina 4: Rapoarte Financiare si Istoric"),"RAPOARTE");
+        rapoartePanel=new RapoarteTranzactiiManagerPanel(idAngajat);
+        paginiPanel.add(rapoartePanel,"RAPOARTE");
         btnCursuri.addActionListener(e->{
             cursuriPanel.incarcaTot();
             cardLayout.show(paginiPanel,"CURSURI");
@@ -79,7 +81,10 @@ public class ManagerForm extends JFrame
             cardLayout.show(paginiPanel,"ANGAJATI");
         });
 
-        btnRapoarte.addActionListener(e->cardLayout.show(paginiPanel,"RAPOARTE"));
+        btnRapoarte.addActionListener(e->{
+            rapoartePanel.incarcaTot();
+            cardLayout.show(paginiPanel,"RAPOARTE");
+        });
         btnDeconectare.addActionListener(e->{
             new LoginForm();
             dispose();
@@ -91,6 +96,7 @@ public class ManagerForm extends JFrame
         maresteFonturi(mainPanel);
         setVisible(true);
     }
+
 
     private JPanel creeazaPaginaTest(String titlu)
     {

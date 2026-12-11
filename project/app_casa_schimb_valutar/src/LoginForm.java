@@ -150,7 +150,7 @@ public class LoginForm extends JFrame
 
     private void actualizeazaUltimaAutentificare(Connection conn,int idUtilizator)
     {
-        String sqlUpdate="UPDATE UTILIZATOR SET Ultima_Autentificare=datetime('now','localtime') WHERE Id_Utilizator=?";
+        String sqlUpdate = "UPDATE UTILIZATOR SET Ultima_Autentificare=NOW() WHERE Id_Utilizator=?";
         try(PreparedStatement psUpdate=conn.prepareStatement(sqlUpdate))
         {
             psUpdate.setInt(1,idUtilizator);

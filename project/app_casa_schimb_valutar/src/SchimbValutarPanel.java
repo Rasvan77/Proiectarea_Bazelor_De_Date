@@ -548,8 +548,8 @@ public class SchimbValutarPanel extends JPanel
 
                 //3. Inseram tranzactia principala in TRANZACTIE;
                 int idTranzactie;
-                String sqlTranzactie="INSERT INTO TRANZACTIE(Data_Ora,Tip_Operatie,Suma_Totala,Id_Client,Id_Angajat,Id_Ghiseu) "+
-                        "VALUES(datetime('now','localtime'),?,?,?,?,?)";
+                String sqlTranzactie = "INSERT INTO TRANZACTIE(Data_Ora, Tip_Operatie, Suma_Totala, Id_Client, Id_Angajat, Id_Ghiseu) " +
+                        "VALUES(NOW(), ?, ?, ?, ?, ?)";
                 try(PreparedStatement psTr=conn.prepareStatement(sqlTranzactie,Statement.RETURN_GENERATED_KEYS))
                 {
                     psTr.setString(1,tipOperatie);
@@ -789,7 +789,7 @@ public class SchimbValutarPanel extends JPanel
             {
                 if(rs.next())
                 {
-                    String sqlUpdate="UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila+?,Data_Ultima_Actualizare=datetime('now','localtime') WHERE Id_Ghiseu=? AND Id_Valuta=?";
+                    String sqlUpdate="UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila+?,Data_Ultima_Actualizare=NOW() WHERE Id_Ghiseu=? AND Id_Valuta=?";
                     try(PreparedStatement psUp=conn.prepareStatement(sqlUpdate))
                     {
                         psUp.setDouble(1,diferenta);
@@ -800,7 +800,7 @@ public class SchimbValutarPanel extends JPanel
                 }
                 else
                 {
-                    String sqlInsert="INSERT INTO SOLD_GHISEU(Suma_Disponibila,Data_Ultima_Actualizare,Id_Ghiseu,Id_Valuta) VALUES(?,datetime('now','localtime'),?,?)";
+                    String sqlInsert="INSERT INTO SOLD_GHISEU(Suma_Disponibila,Data_Ultima_Actualizare,Id_Ghiseu,Id_Valuta) VALUES(?,NOW(),?,?)";
                     try(PreparedStatement psIn=conn.prepareStatement(sqlInsert))
                     {
                         psIn.setDouble(1,diferenta);

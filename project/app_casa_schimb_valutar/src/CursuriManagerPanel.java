@@ -410,18 +410,18 @@ public class CursuriManagerPanel extends JPanel
         modelCursuri.setRowCount(0);
         boolean doarActive=cmbFiltruCursuri.getSelectedIndex()==0;
 
-        String sql=doarActive
-                ?"SELECT c.Id_Curs,v.Simbol,v.Denumire_Valuta,c.Curs_Cumparare,c.Curs_Vanzare,c.Curs_BNR,c.Data_Ora,a.Nume||' '||a.Prenume AS Angajat "+
-                "FROM CURS_VALUTAR c "+
-                "JOIN VALUTA v ON c.Id_Valuta=v.Id_Valuta "+
-                "JOIN ANGAJAT a ON c.Id_Angajat=a.Id_Angajat "+
-                "WHERE c.Id_Curs IN (SELECT MAX(Id_Curs) FROM CURS_VALUTAR GROUP BY Id_Valuta) "+
+        String sql = doarActive
+                ? "SELECT c.Id_Curs, v.Simbol, v.Denumire_Valuta, c.Curs_Cumparare, c.Curs_Vanzare, c.Curs_BNR, c.Data_Ora, CONCAT(a.Nume, ' ', a.Prenume) AS Angajat " +
+                "FROM CURS_VALUTAR c " +
+                "JOIN VALUTA v ON c.Id_Valuta=v.Id_Valuta " +
+                "JOIN ANGAJAT a ON c.Id_Angajat=a.Id_Angajat " +
+                "WHERE c.Id_Curs IN (SELECT MAX(Id_Curs) FROM CURS_VALUTAR GROUP BY Id_Valuta) " +
                 "ORDER BY v.Id_Valuta"
-                :"SELECT c.Id_Curs,v.Simbol,v.Denumire_Valuta,c.Curs_Cumparare,c.Curs_Vanzare,c.Curs_BNR,c.Data_Ora,a.Nume||' '||a.Prenume AS Angajat "+
-                "FROM CURS_VALUTAR c "+
-                "JOIN VALUTA v ON c.Id_Valuta=v.Id_Valuta "+
-                "JOIN ANGAJAT a ON c.Id_Angajat=a.Id_Angajat "+
-                "ORDER BY c.Data_Ora DESC,c.Id_Curs DESC";
+                : "SELECT c.Id_Curs, v.Simbol, v.Denumire_Valuta, c.Curs_Cumparare, c.Curs_Vanzare, c.Curs_BNR, c.Data_Ora, CONCAT(a.Nume, ' ', a.Prenume) AS Angajat " +
+                "FROM CURS_VALUTAR c " +
+                "JOIN VALUTA v ON c.Id_Valuta=v.Id_Valuta " +
+                "JOIN ANGAJAT a ON c.Id_Angajat=a.Id_Angajat " +
+                "ORDER BY c.Data_Ora DESC, c.Id_Curs DESC";
 
         try(Connection conn=DatabaseConnection.getConnection();
             PreparedStatement ps=conn.prepareStatement(sql);
@@ -466,8 +466,8 @@ public class CursuriManagerPanel extends JPanel
         }
 
         int idValuta=mapValuteFaraRon.get(simbol);
-        String sql="INSERT INTO CURS_VALUTAR(Curs_Cumparare,Curs_Vanzare,Curs_BNR,Data_Ora,Id_Valuta,Id_Angajat) "+
-                "VALUES(?,?,?,datetime('now','localtime'),?,?)";
+        String sql = "INSERT INTO CURS_VALUTAR(Curs_Cumparare, Curs_Vanzare, Curs_BNR, Data_Ora, Id_Valuta, Id_Angajat) " +
+                "VALUES(?, ?, ?, NOW(), ?, ?)";
 
         try(Connection conn=DatabaseConnection.getConnection();
             PreparedStatement ps=conn.prepareStatement(sql))
@@ -520,7 +520,8 @@ public class CursuriManagerPanel extends JPanel
         int idCurs=(int)modelCursuri.getValueAt(row,0);
         int idValuta=mapValuteFaraRon.get(simbol);
 
-        String sql="UPDATE CURS_VALUTAR SET Curs_Cumparare=?,Curs_Vanzare=?,Curs_BNR=?,Data_Ora=datetime('now','localtime'),Id_Valuta=?,Id_Angajat=? WHERE Id_Curs=?";
+        String sql = "UPDATE CURS_VALUTAR SET Curs_Cumparare=?, Curs_Vanzare=?, Curs_BNR=?, Data_Ora=NOW(), " +
+                "Id_Valuta=?, Id_Angajat=? WHERE Id_Curs=?";
         try(Connection conn=DatabaseConnection.getConnection();
             PreparedStatement ps=conn.prepareStatement(sql))
         {
@@ -721,11 +722,11 @@ public class CursuriManagerPanel extends JPanel
     private void incarcaDiscounturi()
     {
         modelDiscount.setRowCount(0);
-        String sql="SELECT d.Id_Discount,v.Simbol,d.Suma_Minima,d.Suma_Maxima,d.Procent_Discount,d.Necesita_Aprobare_Manager,a.Nume||' '||a.Prenume AS Angajat "+
-                "FROM DISCOUNT d "+
-                "JOIN VALUTA v ON d.Id_Valuta=v.Id_Valuta "+
-                "JOIN ANGAJAT a ON d.Id_Angajat=a.Id_Angajat "+
-                "ORDER BY v.Id_Valuta,d.Suma_Minima";
+        String sql = "SELECT d.Id_Discount, v.Simbol, d.Suma_Minima, d.Suma_Maxima, d.Procent_Discount, d.Necesita_Aprobare_Manager, CONCAT(a.Nume, ' ', a.Prenume) AS Angajat " +
+                "FROM DISCOUNT d " +
+                "JOIN VALUTA v ON d.Id_Valuta=v.Id_Valuta " +
+                "JOIN ANGAJAT a ON d.Id_Angajat=a.Id_Angajat " +
+                "ORDER BY v.Id_Valuta, d.Suma_Minima";
 
         try(Connection conn=DatabaseConnection.getConnection();
             PreparedStatement ps=conn.prepareStatement(sql);

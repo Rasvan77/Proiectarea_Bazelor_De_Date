@@ -374,13 +374,13 @@ public class SeifTransferManagerPanel extends JPanel
         modelCereri.setRowCount(0);
         String filtru=(String)cmbFiltruStatus.getSelectedItem();
 
-        StringBuilder sql=new StringBuilder(
-                "SELECT ct.Id_Cerere,ct.Data_Ora_Cerere,s1.Nume_Sucursala AS Sursa,s2.Nume_Sucursala AS Destinatie,"+
-                        "v.Simbol,ct.Suma_Solicitata,a.Nume||' '||a.Prenume AS Solicitant,ct.Status "+
-                        "FROM CERERE_TRANSFER_BANI_SUCURSALE ct "+
-                        "JOIN SUCURSALA s1 ON ct.Id_Sucursala_Sursa=s1.Id_Sucursala "+
-                        "JOIN SUCURSALA s2 ON ct.Id_Sucursala_Destinatie=s2.Id_Sucursala "+
-                        "JOIN VALUTA v ON ct.Id_Valuta=v.Id_Valuta "+
+        StringBuilder sql = new StringBuilder(
+                "SELECT ct.Id_Cerere, ct.Data_Ora_Cerere, s1.Nume_Sucursala AS Sursa, s2.Nume_Sucursala AS Destinatie, " +
+                        "v.Simbol, ct.Suma_Solicitata, CONCAT(a.Nume, ' ', a.Prenume) AS Solicitant, ct.Status " +
+                        "FROM CERERE_TRANSFER_BANI_SUCURSALE ct " +
+                        "JOIN SUCURSALA s1 ON ct.Id_Sucursala_Sursa=s1.Id_Sucursala " +
+                        "JOIN SUCURSALA s2 ON ct.Id_Sucursala_Destinatie=s2.Id_Sucursala " +
+                        "JOIN VALUTA v ON ct.Id_Valuta=v.Id_Valuta " +
                         "JOIN ANGAJAT a ON ct.Id_Angajat_Solicitant=a.Id_Angajat "
         );
 
@@ -527,7 +527,7 @@ public class SeifTransferManagerPanel extends JPanel
                             double disp=rs.getDouble("Suma_Disponibila");
                             double deScazut=Math.min(disp,ramasDeScazut);
 
-                            String sqlScade="UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila-?,Data_Ultima_Actualizare=datetime('now','localtime') WHERE Id_Sold=?";
+                            String sqlScade = "UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila-?, Data_Ultima_Actualizare=NOW() WHERE Id_Sold=?";
                             try(PreparedStatement psUp=conn.prepareStatement(sqlScade))
                             {
                                 psUp.setDouble(1,deScazut);
@@ -648,8 +648,8 @@ public class SeifTransferManagerPanel extends JPanel
                     actualizeazaSoldGhiseu(conn,idGhiseu,idValuta,suma);
                 }
 
-                String sqlInsert="INSERT INTO ALIMENTARE_SEIF(Tip_Transfer,Suma_Transferata,Data_Ora,Id_Ghiseu,Id_Valuta,Id_Angajat) "+
-                        "VALUES(?,?,datetime('now','localtime'),?,?,?)";
+                String sqlInsert = "INSERT INTO ALIMENTARE_SEIF(Tip_Transfer, Suma_Transferata, Data_Ora, Id_Ghiseu, Id_Valuta, Id_Angajat) " +
+                        "VALUES(?, ?, NOW(), ?, ?, ?)";
                 try(PreparedStatement ps=conn.prepareStatement(sqlInsert))
                 {
                     ps.setString(1,tipOperatie);
@@ -708,7 +708,7 @@ public class SeifTransferManagerPanel extends JPanel
             {
                 if(rs.next())
                 {
-                    String sqlUpdate="UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila+?,Data_Ultima_Actualizare=datetime('now','localtime') WHERE Id_Ghiseu=? AND Id_Valuta=?";
+                    String sqlUpdate="UPDATE SOLD_GHISEU SET Suma_Disponibila=Suma_Disponibila+?,Data_Ultima_Actualizare=NOW() WHERE Id_Ghiseu=? AND Id_Valuta=?";
                     try(PreparedStatement psUp=conn.prepareStatement(sqlUpdate))
                     {
                         psUp.setDouble(1,diferenta);
@@ -719,7 +719,7 @@ public class SeifTransferManagerPanel extends JPanel
                 }
                 else
                 {
-                    String sqlInsert="INSERT INTO SOLD_GHISEU(Suma_Disponibila,Data_Ultima_Actualizare,Id_Ghiseu,Id_Valuta) VALUES(?,datetime('now','localtime'),?,?)";
+                    String sqlInsert="INSERT INTO SOLD_GHISEU(Suma_Disponibila,Data_Ultima_Actualizare,Id_Ghiseu,Id_Valuta) VALUES(?,NOW(),?,?)";
                     try(PreparedStatement psIn=conn.prepareStatement(sqlInsert))
                     {
                         psIn.setDouble(1,diferenta);
@@ -771,13 +771,13 @@ public class SeifTransferManagerPanel extends JPanel
     private void incarcaIstoricSeif()
     {
         modelIstoricSeif.setRowCount(0);
-        String sql="SELECT als.Id_Alimentare,als.Data_Ora,als.Tip_Transfer,s.Nume_Sucursala,g.Numar_Ghiseu,"+
-                "v.Simbol,als.Suma_Transferata,a.Nume||' '||a.Prenume AS Angajat "+
-                "FROM ALIMENTARE_SEIF als "+
-                "JOIN GHISEU g ON als.Id_Ghiseu=g.Id_Ghiseu "+
-                "JOIN SUCURSALA s ON g.Id_Sucursala=s.Id_Sucursala "+
-                "JOIN VALUTA v ON als.Id_Valuta=v.Id_Valuta "+
-                "JOIN ANGAJAT a ON als.Id_Angajat=a.Id_Angajat "+
+        String sql = "SELECT als.Id_Alimentare, als.Data_Ora, als.Tip_Transfer, s.Nume_Sucursala, g.Numar_Ghiseu, " +
+                "v.Simbol, als.Suma_Transferata, CONCAT(a.Nume, ' ', a.Prenume) AS Angajat " +
+                "FROM ALIMENTARE_SEIF als " +
+                "JOIN GHISEU g ON als.Id_Ghiseu=g.Id_Ghiseu " +
+                "JOIN SUCURSALA s ON g.Id_Sucursala=s.Id_Sucursala " +
+                "JOIN VALUTA v ON als.Id_Valuta=v.Id_Valuta " +
+                "JOIN ANGAJAT a ON als.Id_Angajat=a.Id_Angajat " +
                 "ORDER BY als.Data_Ora DESC";
 
         try(Connection conn=DatabaseConnection.getConnection();
