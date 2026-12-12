@@ -8,6 +8,7 @@ public class CasierForm extends JFrame
     private int idGhiseu;
     private CardLayout cardLayout;
     private JPanel paginiPanel;
+    private SeifTransferCasierPanel seifTransferPanel;
 
     private CursuriSoldPanel cursuriSoldPanel;
     private SchimbValutarPanel schimbValutarPanel;
@@ -62,17 +63,30 @@ public class CasierForm extends JFrame
 
         paginiPanel.add(schimbValutarPanel,"SCHIMB");
         paginiPanel.add(cursuriSoldPanel,"SITUATIE");
-        paginiPanel.add(creeazaPaginaTest("Pagina 3: Seif si Transfer Sucursale"),"TRANSFER");
+
+        cursuriSoldPanel=new CursuriSoldPanel(idGhiseu);
+        schimbValutarPanel=new SchimbValutarPanel(idAngajat,idGhiseu,()->cursuriSoldPanel.incarcaSituatie());
+        seifTransferPanel=new SeifTransferCasierPanel(idAngajat,idGhiseu);
+
+        paginiPanel.add(schimbValutarPanel,"SCHIMB");
+        paginiPanel.add(cursuriSoldPanel,"SITUATIE");
+        paginiPanel.add(seifTransferPanel,"TRANSFER");
 
         btnSchimb.addActionListener(e->{
             schimbValutarPanel.incarcaValuteSchimb();
             cardLayout.show(paginiPanel,"SCHIMB");
         });
+
         btnSituatie.addActionListener(e->{
             cursuriSoldPanel.incarcaSituatie();
             cardLayout.show(paginiPanel,"SITUATIE");
         });
-        btnTransfer.addActionListener(e->cardLayout.show(paginiPanel,"TRANSFER"));
+
+        btnTransfer.addActionListener(e->{
+            seifTransferPanel.incarcaTot();
+            cardLayout.show(paginiPanel,"TRANSFER");
+        });
+
         btnDeconectare.addActionListener(e->{
             new LoginForm();
             dispose();
