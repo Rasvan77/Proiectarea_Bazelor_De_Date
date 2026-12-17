@@ -169,11 +169,8 @@ public class SeifTransferCasierPanel extends JPanel
         lblLocatieGhiseu.setForeground(TEXT_PRIMARY);
         lblLocatieGhiseu.setFont(new Font("Segoe UI",Font.BOLD,14));
 
-        JButton btnRefresh=createButton("Actualizează Datele",ACCENT_BLUE);
-        btnRefresh.addActionListener(e->incarcaTot());
 
         header.add(lblLocatieGhiseu,BorderLayout.WEST);
-        header.add(btnRefresh,BorderLayout.EAST);
 
         modelSolduri=new DefaultTableModel(
                 new String[]{"Simbol","Denumire Valută","Suma Disponibilă în Ghișeu","Ultima Actualizare"},0

@@ -129,9 +129,7 @@ public class CursuriManagerPanel extends JPanel
         JPanel filterBar=new JPanel(new FlowLayout(FlowLayout.LEFT,10,0));
         filterBar.add(new JLabel("Afisare:"));
         cmbFiltruCursuri=new JComboBox<>(new String[]{"Doar cursurile active","Toate inregistrarile"});
-        JButton btnRefreshCursuri=new JButton("Actualizeaza");
         filterBar.add(cmbFiltruCursuri);
-        filterBar.add(btnRefreshCursuri);
         tablePanel.add(filterBar,BorderLayout.NORTH);
 
         String[] colCursuri={"ID","Simbol","Valuta","Cumparare","Vanzare","Curs BNR","Data Ora","Actualizat de"};
@@ -169,7 +167,6 @@ public class CursuriManagerPanel extends JPanel
         panel.add(splitPanel,BorderLayout.CENTER);
 
         cmbFiltruCursuri.addActionListener(e->incarcaCursuri());
-        btnRefreshCursuri.addActionListener(e->incarcaTot());
         btnAdauga.addActionListener(e->adaugaCurs());
         btnModifica.addActionListener(e->modificaCurs());
         btnSterge.addActionListener(e->stergeCurs());

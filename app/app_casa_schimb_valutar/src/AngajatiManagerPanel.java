@@ -161,8 +161,6 @@ public class AngajatiManagerPanel extends JPanel
         cmbFiltruStatus=new JComboBox<>(new String[]{"TOATE","ACTIV","DEZACTIVAT"});
         filterBar.add(cmbFiltruStatus);
 
-        JButton btnRefresh=new JButton("Actualizeaza");
-        filterBar.add(btnRefresh);
         rightPanel.add(filterBar,BorderLayout.NORTH);
 
         String[] colAngajati={"ID","Nume","Prenume","CNP","Functie","Sucursala","Ghiseu","Username","Email","Status Cont","Ultima Autentificare"};
@@ -229,7 +227,6 @@ public class AngajatiManagerPanel extends JPanel
 
         cmbFiltruRol.addActionListener(e->incarcaAngajati());
         cmbFiltruStatus.addActionListener(e->incarcaAngajati());
-        btnRefresh.addActionListener(e->incarcaTot());
         btnAdauga.addActionListener(e->adaugaAngajat());
         btnModifica.addActionListener(e->modificaAngajat());
         btnCurata.addActionListener(e->curataFormularAngajat());

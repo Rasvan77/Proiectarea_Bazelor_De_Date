@@ -68,13 +68,11 @@ public class SeifTransferManagerPanel extends JPanel
         topPanel.add(new JScrollPane(tblCereri),BorderLayout.CENTER);
 
         JPanel cereriActions=new JPanel(new FlowLayout(FlowLayout.RIGHT,10,0));
-        JButton btnReincarcaCereri=new JButton("Actualizeaza");
         JButton btnRespinge=new JButton("Respinge Cererea");
         btnRespinge.setBackground(new Color(220,38,38));
         JButton btnAproba=new JButton("Aproba Cererea");
         btnAproba.setBackground(new Color(16,185,129));
 
-        cereriActions.add(btnReincarcaCereri);
         cereriActions.add(btnRespinge);
         cereriActions.add(btnAproba);
         topPanel.add(cereriActions,BorderLayout.SOUTH);
@@ -250,7 +248,6 @@ public class SeifTransferManagerPanel extends JPanel
         add(mainGrid,BorderLayout.CENTER);
 
         cmbFiltruStatus.addActionListener(e->incarcaCereriTransfer());
-        btnReincarcaCereri.addActionListener(e->incarcaTot());
         btnAproba.addActionListener(e->proceseazaCerere(true));
         btnRespinge.addActionListener(e->proceseazaCerere(false));
         btnExecutaSeif.addActionListener(e->executaOperatiuneSeif());

@@ -63,9 +63,6 @@ public class CursuriSoldPanel extends JPanel
         add(tabelePanel,BorderLayout.CENTER);
 
         JPanel bottomPanel=new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton btnActualizeaza=new JButton("Actualizeaza Datele");
-        btnActualizeaza.addActionListener(e->incarcaSituatie());
-        bottomPanel.add(btnActualizeaza);
         add(bottomPanel,BorderLayout.SOUTH);
 
         incarcaSituatie();
